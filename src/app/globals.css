@@ -1,0 +1,192 @@
+@import "tailwindcss";
+
+/*
+ * Palette: adire indigo carries the brand, OAU gold means "found", hot red means "lost".
+ * Red and gold are reserved for those two meanings plus the matching report buttons.
+ */
+@theme {
+  --color-ink: #0b1036;
+  --color-adire-950: #0b1036;
+  --color-adire-900: #111a5c;
+  --color-adire-800: #17237a;
+  --color-adire-700: #1f2f9c;
+  --color-adire-600: #2c40c6;
+  --color-adire-300: #9babf2;
+  --color-adire-200: #c9d3ff;
+  --color-adire-100: #e0e6fb;
+  --color-mist: #eef1fa;
+  --color-muted: #535c8a;
+  --color-lost: #ff5436;
+  --color-lost-deep: #bd2a10;
+  --color-found: #ffc531;
+  --color-returned: #12764f;
+
+  --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anybody), var(--font-body), sans-serif;
+
+  --animate-pin: pin-drop 0.55s cubic-bezier(0.2, 1.3, 0.4, 1) both;
+  --animate-rise: rise 0.35s ease-out both;
+
+  @keyframes pin-drop {
+    from {
+      opacity: 0;
+      transform: translateY(-46px);
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: 5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  button,
+  summary,
+  select,
+  label[for] {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-adire-600);
+    outline-offset: 2px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+  ::selection {
+    background: var(--color-found);
+    color: var(--color-ink);
+  }
+}
+
+/* Anybody is variable in width. Wide and heavy reads like 1970s campus signage. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  letter-spacing: -0.025em;
+  line-height: 1.02;
+}
+
+/* Item codes: the same face pulled narrow, like print on a luggage tag. */
+@utility code {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-stretch: 78%;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Luggage-tag silhouette: chamfered shoulders and a punched hole at the top. */
+@utility tag-shape {
+  --cut: 26px;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% 100%,
+    0 100%,
+    0 var(--cut)
+  );
+}
+
+@utility tag-hole {
+  &::after {
+    content: "";
+    position: absolute;
+    top: 12px;
+    left: 50%;
+    width: 18px;
+    height: 18px;
+    translate: -50% 0;
+    border-radius: 50%;
+    background: var(--hole, var(--color-mist));
+    box-shadow: 0 0 0 4px #fff;
+  }
+}
+
+/* Cards hang from their hole, so on hover they swing from it. */
+@utility tag-swing {
+  transform-origin: 50% 21px;
+  transition:
+    rotate 0.45s cubic-bezier(0.3, 1.8, 0.5, 1),
+    filter 0.3s;
+  filter: drop-shadow(0 1px 1px rgb(11 16 54 / 0.1)) drop-shadow(0 6px 10px rgb(11 16 54 / 0.07));
+  @media (hover: hover) {
+    &:hover {
+      rotate: var(--swing, 1.6deg);
+      filter: drop-shadow(0 2px 2px rgb(11 16 54 / 0.12))
+        drop-shadow(0 14px 18px rgb(11 16 54 / 0.14));
+    }
+  }
+}
+
+@utility perforated {
+  background-image: radial-gradient(circle, var(--color-adire-300) 1.2px, transparent 1.4px);
+  background-size: 8px 4px;
+  background-position: left center;
+  background-repeat: repeat-x;
+  height: 4px;
+}
+
+@utility field {
+  width: 100%;
+  border-radius: 8px;
+  border: 1.5px solid #b4bde0;
+  background: #fff;
+  padding: 0.7rem 0.85rem;
+  font-size: 1rem; /* below 16px iOS zooms the page on focus */
+  line-height: 1.4;
+  color: var(--color-ink);
+  transition: border-color 0.15s;
+  &::placeholder {
+    color: #747ca6;
+  }
+  &:hover {
+    border-color: var(--color-adire-600);
+  }
+  &[aria-invalid="true"] {
+    border-color: var(--color-lost-deep);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+  }
+  .tag-swing:hover {
+    rotate: none;
+  }
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body {
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}
